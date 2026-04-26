@@ -1,0 +1,18 @@
+{
+    "ai_provider": "minimax",
+    "gemini": {
+        "api_key": "YOUR_GEMINI_API_KEY_HERE",
+        "model": "gemini-2.5-flash",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta"
+    },
+    "minimax": {
+        "api_key": "YOUR_MINIMAX_API_KEY_HERE",
+        "model": "MiniMax-VL-01",
+        "base_url": "https://api.minimaxi.com/v1"
+    },
+    "openai": {
+        "api_key": "",
+        "model": "gpt-4o",
+        "base_url": "https://api.openai.com/v1"
+    }
+}

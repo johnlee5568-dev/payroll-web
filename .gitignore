@@ -13,7 +13,6 @@ app.log
 # Uploads (temporary files)
 uploads/
 output/*.xlsx
-output/*.xlsx
 
 # OS
 .DS_Store
@@ -24,10 +23,11 @@ Thumbs.db
 .idea/
 *.swp
 
-# Environment
-.env
-*.env
+# Config - exclude real config, keep example
+config.json
+!config.json.example
 
 # Test files
 test_*
 debug_*
+pending_tasks.txt
