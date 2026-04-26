@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工资结算 - 照片上传</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 650px;
+            width: 100%;
+        }
+        h1 { color: #333; margin-bottom: 10px; text-align: center; }
+        .subtitle { color: #666; text-align: center; margin-bottom: 30px; }
+        
+        .mode-selector { display: flex; gap: 15px; margin-bottom: 25px; }
+        .mode-option {
+            flex: 1; border: 2px solid #e0e0e0; border-radius: 12px;
+            padding: 15px; cursor: pointer; transition: all 0.3s; text-align: center;
+        }
+        .mode-option:hover { border-color: #667eea; }
+        .mode-option.active { border-color: #667eea; background: #f0e8ff; }
+        .mode-option .icon { font-size: 30px; margin-bottom: 8px; }
+        .mode-option .title { font-weight: bold; color: #333; margin-bottom: 5px; }
+        .mode-option .desc { font-size: 12px; color: #666; }
+        
+        .upload-area {
+            border: 3px dashed #667eea; border-radius: 15px;
+            padding: 40px; text-align: center; cursor: pointer;
+            transition: all 0.3s; margin-bottom: 20px;
+        }
+        .upload-area:hover { border-color: #764ba2; background: #f8f4ff; }
+        .upload-area.dragover { background: #f0e8ff; border-color: #764ba2; }
+        input[type="file"] { display: none; }
+        .upload-icon { font-size: 60px; margin-bottom: 15px; }
+        .upload-text { color: #666; font-size: 16px; }
+        .upload-text strong { color: #667eea; }
+        
+        .file-list { margin: 20px 0; }
+        .file-item {
+            background: #f5f5f5; padding: 12px 15px; border-radius: 8px;
+            margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+        }
+        .file-item .icon { font-size: 20px; }
+        .file-item .name { flex: 1; color: #333; word-break: break-all; }
+        .file-item .size { color: #999; font-size: 12px; }
+        
+        .preview { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .preview img { max-width: 100px; max-height: 100px; border-radius: 8px; object-fit: cover; }
+        
+        .btn {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 10px;
+            font-size: 18px; font-weight: bold; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        /* 进度显示 */
+        .progress-container {
+            display: none; margin: 20px 0; padding: 20px;
+            background: #f8f4ff; border-radius: 12px; text-align: center;
+        }
+        .progress-container.show { display: block; }
+        .progress-icon { font-size: 40px; margin-bottom: 10px; }
+        .progress-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 10px; }
+        .progress-msg { color: #666; margin-bottom: 15px; }
+        .progress-bar {
+            width: 100%; height: 10px; background: #e0e0e0;
+            border-radius: 5px; overflow: hidden; margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%; transition: width 0.5s; border-radius: 5px;
+        }
+        .progress-percent { color: #667eea; font-weight: bold; }
+        
+        /* 完成状态 */
+        .complete-container {
+            display: none; margin: 20px 0; padding: 25px;
+            background: #e8f5e9; border-radius: 12px; text-align: center;
+        }
+        .complete-container.show { display: block; }
+        .complete-icon { font-size: 50px; margin-bottom: 10px; }
+        .complete-title { font-size: 18px; font-weight: bold; color: #2e7d32; margin-bottom: 10px; }
+        .download-btn {
+            display: inline-block; padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 8px;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            text-decoration: none; margin-top: 10px;
+        }
+        .download-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4); }
+        
+        .info { margin-top: 25px; padding: 15px; background: #f8f4ff; border-radius: 10px; font-size: 14px; color: #666; }
+        .info h3 { color: #333; margin-bottom: 10px; font-size: 15px; }
+        .info ul { margin-left: 20px; }
+        .info li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 工资结算系统</h1>
+        <p class="subtitle">上传打卡照片，AI自动生成工资结算Excel</p>
+        
+        <form id="uploadForm">
+            <div class="mode-selector">
+                <div class="mode-option active" id="modeAuto" onclick="selectMode('auto')">
+                    <div class="icon">🤖</div>
+                    <div class="title">AI助理处理</div>
+                    <div class="desc">上传后自动处理</div>
+                </div>
+                <div class="mode-option" id="modeAPI" onclick="selectMode('api')">
+                    <div class="icon">🔑</div>
+                    <div class="title">API直接处理</div>
+                    <div class="desc">需要配置API Key</div>
+                </div>
+            </div>
+            
+            <input type="hidden" name="process_mode" id="processMode" value="auto">
+            
+            <div class="upload-area" id="dropZone">
+                <div class="upload-icon">📷</div>
+                <p class="upload-text">
+                    <strong>点击或拖拽照片</strong> 到这里上传<br>
+                    <small>支持多张照片同时上传</small>
+                </p>
+                <input type="file" id="fileInput" name="photos" multiple accept="image/*">
+            </div>
+            
+            <div class="preview" id="preview"></div>
+            <div class="file-list" id="fileList"></div>
+            
+            <button type="submit" class="btn" id="submitBtn" disabled>
+                🚀 开始处理
+            </button>
+        </form>
+        
+        <!-- 进度显示 -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-icon" id="progressIcon">⏳</div>
+            <div class="progress-title" id="progressTitle">正在处理中...</div>
+            <div class="progress-msg" id="progressMsg">AI助理正在识别照片数据</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-percent" id="progressPercent">0%</div>
+        </div>
+        
+        <!-- 完成下载 -->
+        <div class="complete-container" id="completeContainer">
+            <div class="complete-icon">✅</div>
+            <div class="complete-title" id="completeTitle">处理完成！</div>
+            <p id="completeMsg">Excel已生成，点击下方按钮下载</p>
+            <a href="#" class="download-btn" id="downloadBtn">📥 下载工资结算Excel</a>
+        </div>
+        
+        <div class="info">
+            <h3>💡 使用说明</h3>
+            <ul>
+                <li><strong>AI助理处理：</strong>上传照片后，AI助理自动识别并生成Excel，无需额外操作</li>
+                <li><strong>API直接处理：</strong>使用配置的API Key直接处理（需要OpenAI Key）</li>
+                <li>支持 JPG、PNG 格式</li>
+                <li>支持多张照片同时上传</li>
+                <li>处理完成后页面自动显示下载按钮</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let selectedMode = 'auto';
+        let files = [];
+        let currentSessionId = null;
+        let pollInterval = null;
+        
+        function selectMode(mode) {
+            selectedMode = mode;
+            document.getElementById('processMode').value = mode;
+            document.getElementById('modeAuto').classList.toggle('active', mode === 'auto');
+            document.getElementById('modeAPI').classList.toggle('active', mode === 'api');
+        }
+        
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const preview = document.getElementById('preview');
+        const submitBtn = document.getElementById('submitBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const progressContainer = document.getElementById('progressContainer');
+        const completeContainer = document.getElementById('completeContainer');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('dragover'); });
+        dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+        fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); });
+
+        function handleFiles(fileListInput) {
+            const newFiles = Array.from(fileListInput).filter(f => f.type.startsWith('image/'));
+            files = [...files, ...newFiles];
+            updateUI();
+        }
+
+        function updateUI() {
+            fileList.innerHTML = '';
+            preview.innerHTML = '';
+            
+            if (files.length === 0) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '🚀 开始处理';
+                return;
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = selectedMode === 'auto' ? '🤖 由AI助理自动处理' : '🔑 使用API直接处理';
+            
+            files.forEach((file) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `<span class="icon">🖼️</span><span class="name">${file.name}</span><span class="size">${(file.size / 1024).toFixed(1)} KB</span>`;
+                fileList.appendChild(item);
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function showProgress(title, msg, percent) {
+            progressContainer.classList.add('show');
+            completeContainer.classList.remove('show');
+            document.getElementById('progressTitle').textContent = title;
+            document.getElementById('progressMsg').textContent = msg;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+            
+            // 动画图标
+            const icons = ['⏳', '🤖', '🔍', '📝', '✨'];
+            let iconIdx = Math.floor(percent / 20) % icons.length;
+            document.getElementById('progressIcon').textContent = icons[iconIdx];
+        }
+        
+        function showComplete(sessionId) {
+            progressContainer.classList.remove('show');
+            completeContainer.classList.add('show');
+            currentSessionId = sessionId;
+            document.getElementById('downloadBtn').href = `/download/${sessionId}`;
+            document.getElementById('downloadBtn').download = `工资结算_${sessionId}.xlsx`;
+        }
+        
+        function hideAll() {
+            progressContainer.classList.remove('show');
+            completeContainer.classList.remove('show');
+        }
+        
+        function pollStatus(sessionId) {
+            fetch(`/status/${sessionId}`)
+                .then(r => r.json())
+                .then(data => {
+                    console.log('Status:', data);
+                    
+                    if (data.status === 'done' || data.status === 'completed') {
+                        clearInterval(pollInterval);
+                        showComplete(sessionId);
+                    } else if (data.status === 'error') {
+                        clearInterval(pollInterval);
+                        hideAll();
+                        alert('处理出错: ' + (data.error || '未知错误'));
+                    } else {
+                        // 更新进度
+                        const progress = data.progress || '处理中...';
+                        showProgress('AI助理处理中', progress, 50);
+                    }
+                })
+                .catch(err => {
+                    console.error('Poll error:', err);
+                });
+        }
+        
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (files.length === 0) return;
+            
+            const formData = new FormData();
+            files.forEach(f => formData.append('photos', f));
+            formData.append('process_mode', selectedMode);
+            
+            // 显示进度
+            showProgress('准备上传', '正在上传照片...', 10);
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    const sessionId = data.session_id;
+                    
+                    if (selectedMode === 'auto') {
+                        // AI助理模式 - 开始轮询状态
+                        showProgress('AI助理处理中', '照片已上传，等待AI识别...', 30);
+                        
+                        // 开始轮询
+                        pollInterval = setInterval(() => pollStatus(sessionId), 3000);
+                    } else {
+                        // API模式 - 直接显示结果
+                        showProgress('API处理中', '正在调用AI识别...', 50);
+                        
+                        pollInterval = setInterval(() => pollStatus(sessionId), 2000);
+                    }
+                } else {
+                    hideAll();
+                    alert('上传失败: ' + (data.message || '未知错误'));
+                }
+            } catch (err) {
+                hideAll();
+                alert('上传出错: ' + err.message);
+            }
+            
+            submitBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>

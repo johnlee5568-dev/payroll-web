@@ -1,0 +1,18 @@
+{
+    "ai_provider": "minimax",
+    "gemini": {
+        "api_key": "AIzaSyBMD59h1-UbsEKUhNgOaRQqXBar6MwEb-M",
+        "model": "gemini-2.5-flash",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta"
+    },
+    "minimax": {
+        "api_key": "sk-cp-1RKjQdcI4yUPLsyFMCl8TmcfQar2DZ_ICrm8g9LxqD_Owj5h1HP17fqjLT8SwtR5LaiGqdIUnyS4WBDgKjdxpwp_L3k7rxVoA-QHkJ-kBDmjAkJickBd7QY",
+        "model": "MiniMax-M2.7",
+        "base_url": "https://api.minimaxi.com/v1"
+    },
+    "openai": {
+        "api_key": "",
+        "model": "gpt-4o",
+        "base_url": "https://api.openai.com/v1"
+    }
+}
